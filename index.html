@@ -369,7 +369,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
           <div><span>Al año</span><strong id="r-year">Q39,000</strong></div>
         </div>
         <div class="compare">
-          <span id="r-break" style="font-size:17px;line-height:1.5">De los 22 clientes que pierde al mes, con recuperar solo 10, <strong>el asistente se paga solo.</strong></span>
+          <span id="r-break" style="font-size:17px;line-height:1.5">De los 22 clientes que pierde al mes, con recuperar solo 10, <strong>la mensualidad del asistente se paga sola.</strong></span>
         </div>
       </div>
     </div>
@@ -602,7 +602,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
     if (need > lostMonth) { rb.textContent = "Con estos números, hoy no le conviene."; }
     else {
       rb.textContent = `De los ${lostMonth} clientes que pierde al mes, con recuperar solo ${need === 1 ? "uno" : need}, `;
-      const b = document.createElement("strong"); b.textContent = "el asistente se paga solo."; rb.append(b);
+      const b = document.createElement("strong"); b.textContent = "la mensualidad del asistente se paga sola."; rb.append(b);
     }
   }
   $$("#calc input").forEach(r => r.addEventListener("input", calc)); calc();
