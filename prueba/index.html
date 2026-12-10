@@ -274,7 +274,16 @@ h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 16px}
       if (norm(text).trim().length < 6) { await bot("¿Me regala la dirección completa, con zona? Por ejemplo: 5a avenida 10-20, zona 1."); return done(); }
       st.address = text.trim(); return askTime();
     }
-    if (st.step === "time") { st.time = text.trim(); return finish(); }
+    if (st.step === "time") { st.time = text.trim(); return askName(); }
+    if (st.step === "name") {
+      if (norm(text).trim().length < 3) { await bot("¿Me regala su nombre para anotar el pedido?"); return done(); }
+      st.name = text.trim().replace(/\b\p{Ll}/gu, c => c.toUpperCase()); return askInvoice();
+    }
+    if (st.step === "nit") {
+      const nit = text.replace(/\s/g, "").toUpperCase();
+      if (!/^\d{4,12}-?[\dK]$/.test(nit)) { await bot("Ese NIT no parece completo. ¿Me lo escribe otra vez? Por ejemplo: 1234567-8."); return done(); }
+      st.invoice = "NIT " + nit; return askPay();
+    }
     if (st.step === "car") {
       const c = car(text);
       if (!c) { await bot("Disculpe, no reconocí el modelo. ¿Me dice la marca, el modelo y el año? Por ejemplo: Corolla 2014."); return done(); }
@@ -353,6 +362,26 @@ h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 16px}
     setChips(slots().map((t, k) => [t, () => user(t), k === 0]));
     done();
   }
+  async function askName() {
+    st.step = "name";
+    await bot("¿A nombre de quién anoto el pedido?");
+    setChips([["Ana Pérez", () => user("Ana Pérez")]]);
+    done();
+  }
+  async function askInvoice() {
+    st.step = "invoice";
+    await bot(`Gracias, ${st.name.split(" ")[0]}. ¿La factura va a consumidor final o con NIT?`);
+    setChips([["Consumidor final", async () => { bubble("me", "Consumidor final"); busy = true; setChips([]); st.invoice = "Consumidor final"; await askPay(); }, true],
+              ["Con NIT", async () => { bubble("me", "Con NIT"); busy = true; setChips([]); st.step = "nit"; await bot("Con gusto. ¿Cuál es su NIT?"); setChips([["1234567-8", () => user("1234567-8")]]); done(); }]]);
+    done();
+  }
+  async function askPay() {
+    st.step = "pay";
+    const ways = st.mode === "delivery" ? ["Efectivo contra entrega", "Transferencia", "Tarjeta contra entrega"] : ["Efectivo en tienda", "Transferencia", "Tarjeta en tienda"];
+    await bot("Por último, ¿cómo va a pagar?");
+    setChips(ways.map((w, k) => [w, async () => { bubble("me", w); busy = true; setChips([]); st.pay = w; await finish(); }, k === 0]));
+    done();
+  }
   async function finish() {
     busy = true; setChips([]);
     const n = orderNo++, env = st.mode === "delivery" ? GIROS[giro].envio : 0, total = st.total + env;
@@ -360,9 +389,9 @@ h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 16px}
     const pi = st.opt && st.opt === GIROS[giro].opts[1] ? 4 : 3;
     const lines = cuadre();
     if (env) lines.push(`Envío = ${q(env)}`);
-    await bot(`Listo, pedido #${n} confirmado${st.opt ? " (" + st.opt.toLowerCase() + ")" : ""}:\n${lines.join("\n")}\n──────────\nTotal: ${q(total)}\n\n${where}\n${st.time}\nLe aviso en cuanto esté ${st.mode === "delivery" ? "en camino" : "listo"}. ¡Gracias por su compra!`);
+    await bot(`Listo, pedido #${n} confirmado${st.opt ? " (" + st.opt.toLowerCase() + ")" : ""}:\n${lines.join("\n")}\n──────────\nTotal: ${q(total)}\n\nA nombre de: ${st.name}\nFactura: ${st.invoice}\nPago: ${st.pay}\n${where}\n${st.time}\n${st.pay === "Transferencia" ? "Le mando los datos de la cuenta en un momento.\n" : ""}Le aviso en cuanto esté ${st.mode === "delivery" ? "en camino" : "listo"}. ¡Gracias por su compra!`);
     const units = st.items.reduce((s, [, k]) => s + k, 0);
-    $("#owner-title").textContent = `Nuevo pedido #${n} · ${q(total)}`;
+    $("#owner-title").textContent = `Pedido #${n} · ${st.name}`;
     const box = $("#owner-items");
     const row = (a, b, c, cls) => { const d = document.createElement("div"); if (cls) d.className = cls;
       for (const v of [a, b, c]) { const sp = document.createElement("span"); sp.textContent = v; d.append(sp); } box.append(d); };
@@ -370,7 +399,7 @@ h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 16px}
     for (const [it, k] of st.items) row(k + "×", `${k === 1 ? it[0] : it[1]} · ${q(it[pi])} c/u`, q(it[pi] * k));
     if (env) row("", "Envío", q(env), "sum");
     row("", "Total", q(total), "tot");
-    $("#owner-body").textContent = `${units} ${units === 1 ? "artículo" : "artículos"}${st.opt ? " · " + st.opt : ""}${st.car ? " · " + st.car : ""}\n${where} · ${st.time}`;
+    $("#owner-body").textContent = `${units} ${units === 1 ? "artículo" : "artículos"}${st.opt ? " · " + st.opt : ""}${st.car ? " · " + st.car : ""}\n${where} · ${st.time}\nFactura: ${st.invoice} · Pago: ${st.pay}`;
     $("#owner").classList.remove("show"); void $("#owner").offsetWidth; $("#owner").classList.add("show");
     await wait(500);
     bubble("bot sys", "Así atendería a sus clientes, de día y de noche.");
