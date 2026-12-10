@@ -588,7 +588,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
     $("#o-msgs").textContent = m; $("#o-ticket").textContent = q(t); $("#o-lost").textContent = Math.round(l * 100) + " %";
     const sales = m * WEEKS * l, money = sales * t, need = Math.ceil(PLAN / t);
     $("#r-money").textContent = q(money);
-    $("#r-sales").textContent = `unas ${Math.round(sales)} ventas`;
+    $("#r-sales").textContent = `unas ${Math.round(sales)} ventas de ${Math.round(m * WEEKS)} mensajes sin respuesta al mes`;
     $("#r-break").textContent = need <= 1 ? "Se paga con recuperar una sola de esas ventas." : `Se paga con recuperar ${need} de esas ventas.`;
   }
   $$("#calc input").forEach(r => r.addEventListener("input", calc)); calc();
