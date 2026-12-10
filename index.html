@@ -374,6 +374,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
         </div>
         <div class="compare">
           <span id="r-break" style="font-size:17px;line-height:1.5">De los 22 clientes que pierde al mes, con recuperar solo 6 (6 × Q150 = Q900), <strong>la mensualidad de Q800 se paga sola.</strong></span>
+          <a id="r-cta" class="btn btn-gold" href="https://wa.me/50252003778" target="_blank" rel="noopener" style="margin-top:12px;justify-self:start">Quiero recuperar esos clientes</a>
         </div>
       </div>
     </div>
@@ -598,12 +599,20 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
     $("#r-month").textContent = q(week * WEEKS_PER_MONTH);
     $("#r-year").textContent = q(week * 52);
     const lostMonth = Math.round(c * WEEKS_PER_MONTH), need = Math.ceil(PLAN / t);
-    const rb = $("#r-break");
-    if (need > lostMonth) { rb.textContent = "Con estos números, hoy no le conviene."; }
-    else {
+    const rb = $("#r-break"), cta = $("#r-cta"), year = q(week * 52);
+    let msg;
+    if (need > lostMonth) {
+      rb.textContent = `Aun así, son ${year} al año que se le van a la competencia. `;
+      const b = document.createElement("strong"); b.textContent = "Escríbame y buscamos juntos la opción que le convenga."; rb.append(b);
+      cta.textContent = "Ver qué opción me conviene";
+      msg = `Hola Carlos, usé la calculadora de su página: pierdo unos ${year} al año por no contestar a tiempo. ¿Qué opción me conviene?`;
+    } else {
       rb.textContent = `De los ${lostMonth} clientes que pierde al mes, con recuperar solo ${need} (${need} × ${q(t)} = ${q(need * t)}), `;
       const b = document.createElement("strong"); b.textContent = "la mensualidad de Q800 se paga sola."; rb.append(b);
+      cta.textContent = "Quiero recuperar esos clientes";
+      msg = `Hola Carlos, usé la calculadora de su página: pierdo unos ${q(week * WEEKS_PER_MONTH)} al mes por no contestar a tiempo. Quiero recuperar esos clientes.`;
     }
+    cta.href = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
   }
   $$("#calc input").forEach(r => r.addEventListener("input", calc)); calc();
 
