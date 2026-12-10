@@ -182,7 +182,8 @@ input[type=range]:focus-visible{outline:3px solid var(--gold);outline-offset:6px
 .periods strong{font:800 26px/1 var(--display);color:#fff;font-variant-numeric:tabular-nums}
 .steps{display:grid;gap:10px}
 .step{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid #2A4370;padding:8px 0}
-.step span{color:var(--on-navy);font-size:16px}
+.step span{color:var(--on-navy);font-size:16px;display:grid;gap:2px}
+.step em{font-style:normal;font-size:13px;opacity:.75;font-variant-numeric:tabular-nums;white-space:nowrap}
 .step strong{font:800 26px/1 var(--display);color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .step.s2 strong{font-size:36px}
 .step.s3{border-bottom:0}
@@ -368,13 +369,12 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
       <div class="result" aria-live="polite">
         <div class="steps">
           <small>Eso equivale a</small>
-          <div class="step s1"><span>A la semana</span><strong id="r-week">Q750</strong></div>
-          <div class="step s2"><span>Al mes</span><strong id="r-month">Q3,250</strong></div>
-          <div class="step s3"><span>Al año</span><strong id="r-year">Q39,000</strong></div>
+          <div class="step s1"><span>A la semana<em id="m-week">5 clientes × Q150</em></span><strong id="r-week">Q750</strong></div>
+          <div class="step s2"><span>Al mes<em id="m-month">4 semanas × Q750</em></span><strong id="r-month">Q3,000</strong></div>
+          <div class="step s3"><span>Al año<em id="m-year">12 meses × Q3,000</em></span><strong id="r-year">Q36,000</strong></div>
         </div>
         <div class="compare">
-          <span id="r-break" style="font-size:17px;line-height:1.5">De los 22 clientes que pierde al mes, con recuperar solo 6 (6 × Q150 = Q900), <strong>la mensualidad de Q800 se paga sola.</strong></span>
-          <a id="r-cta" class="btn btn-gold" href="https://wa.me/50252003778" target="_blank" rel="noopener" style="margin-top:12px;justify-self:start">Quiero recuperar esos clientes</a>
+          <span id="r-break" style="font-size:17px;line-height:1.5">De los 20 clientes que pierde al mes, con recuperar solo 6 (6 × Q150 = Q900), <strong>la mensualidad de Q800 se paga sola.</strong></span>
         </div>
       </div>
     </div>
@@ -438,7 +438,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
     </div>
     <div class="guarantee reveal">
       <p><strong>Garantía de 30 días:</strong> si no llegamos a la meta que fijemos juntos, ese mes no me lo paga. <strong>Precio de fundador</strong> para los primeros 5 negocios.</p>
-      <a class="btn btn-primary" data-wa data-msg="Hola Carlos, quiero preguntar por un cupo de fundador." href="https://wa.me/50252003778">Preguntar por un cupo</a>
+
     </div>
   </div>
 </section>
@@ -493,9 +493,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
   </div>
 </footer>
 
-<a class="wa-float" data-wa href="https://wa.me/50252003778" aria-label="Escribir por WhatsApp">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z"/></svg>
-</a>
+
 
 <script>
 (() => {
@@ -587,32 +585,25 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
     : null;
   demoIO ? demoIO.observe($(".phone")) : play(giro);
 
-  // Calculator: clientes perdidos a la semana × gasto promedio
+  // Calculadora: clientes perdidos a la semana × gasto promedio; mes = 4 semanas, año = 12 meses
   const q = n => "Q" + Math.round(n).toLocaleString("en-US");
-  const PLAN = 800, WEEKS_PER_MONTH = 52 / 12;
+  const PLAN = 800;
   function calc() {
     const c = +$("#clients").value, t = +$("#ticket").value;
     $$("#calc input").forEach(r => r.style.setProperty("--p", ((r.value - r.min) / (r.max - r.min) * 100) + "%"));
     $("#o-clients").textContent = c; $("#o-ticket").textContent = q(t);
-    const week = c * t;
-    $("#r-week").textContent = q(week);
-    $("#r-month").textContent = q(week * WEEKS_PER_MONTH);
-    $("#r-year").textContent = q(week * 52);
-    const lostMonth = Math.round(c * WEEKS_PER_MONTH), need = Math.ceil(PLAN / t);
-    const rb = $("#r-break"), cta = $("#r-cta"), year = q(week * 52);
-    let msg;
+    const week = c * t, month = week * 4, year = month * 12, lostMonth = c * 4, need = Math.ceil(PLAN / t);
+    $("#m-week").textContent = `${c} ${c === 1 ? "cliente" : "clientes"} × ${q(t)}`;
+    $("#m-month").textContent = `4 semanas × ${q(week)}`;
+    $("#m-year").textContent = `12 meses × ${q(month)}`;
+    $("#r-week").textContent = q(week); $("#r-month").textContent = q(month); $("#r-year").textContent = q(year);
+    const rb = $("#r-break");
     if (need > lostMonth) {
-      rb.textContent = `Aun así, son ${year} al año que se le van a la competencia. `;
-      const b = document.createElement("strong"); b.textContent = "Escríbame y buscamos juntos la opción que le convenga."; rb.append(b);
-      cta.textContent = "Ver qué opción me conviene";
-      msg = `Hola Carlos, usé la calculadora de su página: pierdo unos ${year} al año por no contestar a tiempo. ¿Qué opción me conviene?`;
+      rb.textContent = `Son ${q(year)} al año que se le van a la competencia.`;
     } else {
-      rb.textContent = `De los ${lostMonth} clientes que pierde al mes, con recuperar solo ${need} (${need} × ${q(t)} = ${q(need * t)}), `;
+      rb.textContent = `De los ${lostMonth} clientes que pierde al mes, con recuperar solo ${need === 1 ? "uno" : need} (${need} × ${q(t)} = ${q(need * t)}), `;
       const b = document.createElement("strong"); b.textContent = "la mensualidad de Q800 se paga sola."; rb.append(b);
-      cta.textContent = "Quiero recuperar esos clientes";
-      msg = `Hola Carlos, usé la calculadora de su página: pierdo unos ${q(week * WEEKS_PER_MONTH)} al mes por no contestar a tiempo. Quiero recuperar esos clientes.`;
     }
-    cta.href = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
   }
   $$("#calc input").forEach(r => r.addEventListener("input", calc)); calc();
 
