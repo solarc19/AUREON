@@ -45,6 +45,7 @@ h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 16px}
 .chat{flex:1;padding:14px 12px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;font-size:14.5px;line-height:1.42}
 .chat::-webkit-scrollbar{display:none}
 .msg{flex-shrink:0;max-width:86%;padding:8px 11px 6px;border-radius:12px;box-shadow:0 1px .5px rgba(0,0,0,.13);white-space:pre-line;animation:pop .25s cubic-bezier(.2,.8,.2,1) both}
+.msg time{display:block;text-align:right;font-size:11px;opacity:.55;margin-top:2px}
 .me{align-self:flex-end;background:var(--me);border-top-right-radius:3px}
 .bot{align-self:flex-start;background:var(--bot);border-top-left-radius:3px}
 .sys{align-self:center;background:#FFF6DD;color:#6B4C0B;font-size:12.5px;border-radius:8px;padding:5px 10px;box-shadow:none;text-align:center}
@@ -110,7 +111,7 @@ h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 16px}
       <div class="owner" id="owner" aria-live="polite">
         <p class="eyebrow" style="font-size:11.5px">Así le llega a usted</p>
         <p style="margin-top:8px;font-weight:700" id="owner-title"></p>
-        <p class="muted" style="font-size:15px" id="owner-body"></p>
+        <p class="muted" style="font-size:15px;white-space:pre-line" id="owner-body"></p>
         <span class="tag">Por preparar</span>
       </div>
     </aside>
@@ -158,7 +159,7 @@ h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 16px}
 
   // ── Catálogos de ejemplo: [nombre, unidad plural, raíces que reconoce, precio A, precio B] ──
   const GIROS = {
-    libreria: { biz: "Su librería", ini: "L", opts: ["Económica", "De marca"], items: [
+    libreria: { biz: "Su librería", ini: "L", envio: 25, opts: ["Económica", "De marca"], items: [
       ["cuaderno cuadriculado", "cuadernos", ["cuadern", "cuaderm", "cuadrn"], 10, 14],
       ["caja de crayones", "cajas de crayones", ["crayon", "craylon", "crallon"], 15, 20],
       ["tijera punta roma", "tijeras", ["tijer", "tigera", "tiera"], 10, 14],
@@ -172,7 +173,7 @@ h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 16px}
       ["folder", "folders", ["folder", "folde", "fólder"], 1.5, 2.5],
       ["resma de hojas carta", "resmas", ["resma", "hojas"], 38, 48]
     ], ejemplos: ["@foto", "3 cuadernos y 2 cajas de crayones", "kiero 2 tigeras, 5 lapises y un sacapuntas"] },
-    ferreteria: { biz: "Su ferretería", ini: "F", opts: ["Económica", "De marca"], items: [
+    ferreteria: { biz: "Su ferretería", ini: "F", envio: 150, opts: ["Económica", "De marca"], items: [
       ["saco de cemento 42.5 kg", "sacos de cemento", ["cement", "simento", "semento"], 84, 89],
       ["varilla de 3/8", "varillas de 3/8", ["bariya", "barilla", "bariy", "hierro"], 41, 44],
       ["libra de alambre de amarre", "lb de alambre de amarre", ["alambre", "alanbre"], 6, 7],
@@ -184,7 +185,7 @@ h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 16px}
       ["tubo PVC de 1/2", "tubos PVC de 1/2", ["tubo", "pbc", "pvc"], 22, 30],
       ["lámina de zinc", "láminas", ["lamina"], 95, 120]
     ], ejemplos: ["Buenas, me cotiza para una losa porfa\n• 40 sacos de cemento\n• 12 varillas de 3/8\n• 2 lb de alambre de amarre\n• 3 m3 de arena de rio", "50 blocks y 2 libras de clabos", "un galon de pintura blanca y 3 tubos pbc"] },
-    repuestos: { biz: "Su venta de repuestos", ini: "R", opts: ["Genérica", "Original"], needsCar: true, items: [
+    repuestos: { biz: "Su venta de repuestos", ini: "R", envio: 35, opts: ["Genérica", "Original"], needsCar: true, items: [
       ["juego de pastillas de freno delanteras", "juegos de pastillas delanteras", ["pastiy", "pastia", "frenos", "freno"], 285, 520],
       ["filtro de aceite", "filtros de aceite", ["filtro de aceite", "filtro aceite"], 45, 85],
       ["filtro de aire", "filtros de aire", ["filtro de aire", "filtro aire"], 75, 140],
@@ -230,11 +231,14 @@ h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 16px}
     el.className = "msg " + who;
     if (photo) { el.classList.add("photo"); el.append($("#tpl-lista").content.cloneNode(true)); }
     else el.textContent = text;
-    chat.append(el); chat.scrollTo({ top: chat.scrollHeight, behavior: reduce ? "auto" : "smooth" });
+    if (!who.includes("sys")) { const t = document.createElement("time"); t.textContent = clock(); el.append(t); }
+    chat.append(el); toBottom();
   }
+  const clock = () => new Date().toLocaleTimeString("es-GT", { hour: "numeric", minute: "2-digit", hour12: true });
+  const toBottom = () => requestAnimationFrame(() => { chat.scrollTop = chat.scrollHeight; });
   async function bot(text, delay = 700) {
     const ty = document.createElement("div"); ty.className = "typing"; ty.setAttribute("aria-hidden", "true");
-    ty.innerHTML = "<i></i><i></i><i></i>"; chat.append(ty); chat.scrollTop = chat.scrollHeight;
+    ty.innerHTML = "<i></i><i></i><i></i>"; chat.append(ty); toBottom();
     await wait(delay + Math.min(900, text.length * 6)); ty.remove(); bubble("bot", text);
   }
   function setChips(list) {
@@ -243,7 +247,7 @@ h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 16px}
       const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (alt ? " alt" : "");
       b.textContent = label; b.addEventListener("click", () => { if (!busy) fn(); }); chips.append(b);
     }
-    chat.scrollTop = chat.scrollHeight;
+    toBottom();
   }
   function exampleChips() {
     const cat = GIROS[giro];
@@ -259,6 +263,11 @@ h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 16px}
   async function handle(text, fromPhoto) {
     busy = true; setChips([]);
     const cat = GIROS[giro];
+    if (st.step === "address") {
+      if (norm(text).trim().length < 6) { await bot("¿Me regala la dirección completa, con zona? Por ejemplo: 5a avenida 10-20, zona 1."); return done(); }
+      st.address = text.trim(); return askTime();
+    }
+    if (st.step === "time") { st.time = text.trim(); return finish(); }
     if (st.step === "car") {
       const c = car(text);
       if (!c) { await bot("Disculpe, no reconocí el modelo. ¿Me dice la marca, el modelo y el año? Por ejemplo: Corolla 2014."); return done(); }
@@ -298,11 +307,48 @@ h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 16px}
   }
   async function order(opt, total) {
     bubble("me", opt ? `La ${opt.toLowerCase()}, por favor` : "Sí, apártelo"); busy = true; setChips([]);
-    const n = orderNo++;
-    await bot(`Listo, pedido #${n}. Le aviso en cuanto esté preparado. ¡Gracias por su compra!`);
+    st.opt = opt; st.total = total;
+    await bot("Con gusto. ¿Lo recoge en la tienda o se lo enviamos?");
+    setChips([["Recojo en tienda", pickup, true], ["Envío a domicilio", delivery]]);
+    done();
+  }
+  async function pickup() {
+    bubble("me", "Recojo en tienda"); busy = true; setChips([]);
+    st.mode = "pickup"; st.address = null;
+    return askTime();
+  }
+  async function delivery() {
+    bubble("me", "Envío a domicilio"); busy = true; setChips([]);
+    st.mode = "delivery"; st.step = "address";
+    await bot(`El envío dentro de la ciudad cuesta ${q(GIROS[giro].envio)}. ¿A qué dirección se lo mandamos? Incluya la zona, por favor.`);
+    setChips([["5a avenida 10-20, zona 1", () => user("5a avenida 10-20, zona 1")]]);
+    done();
+  }
+  function slots() {
+    const now = new Date(), h = now.getHours(), d = now.getDay();
+    const today = d !== 0 && h < 15, out = [];
+    if (today) out.push(st.mode === "pickup" ? "Hoy, 4:00 p. m." : "Hoy, de 4:00 a 6:00 p. m.");
+    const tm = d === 6 ? "El lunes" : "Mañana";
+    out.push(st.mode === "pickup" ? `${tm}, 9:00 a. m.` : `${tm}, de 9:00 a 12:00`);
+    out.push(st.mode === "pickup" ? `${tm}, 3:00 p. m.` : `${tm}, de 2:00 a 5:00 p. m.`);
+    return out;
+  }
+  async function askTime() {
+    st.step = "time";
+    await bot(st.mode === "pickup"
+      ? "Perfecto. ¿A qué hora pasa por él? Atendemos de lunes a sábado, de 8:00 a. m. a 6:00 p. m."
+      : "Anotado. ¿En qué horario le queda mejor recibirlo?");
+    setChips(slots().map((t, k) => [t, () => user(t), k === 0]));
+    done();
+  }
+  async function finish() {
+    busy = true; setChips([]);
+    const n = orderNo++, env = st.mode === "delivery" ? GIROS[giro].envio : 0, total = st.total + env;
+    const where = st.mode === "delivery" ? `Envío a ${st.address}` : "Recoge en tienda";
+    await bot(`Listo, pedido #${n} confirmado:\n${st.opt ? st.opt + ": " + q(st.total) : "Productos: " + q(st.total)}${env ? `\nEnvío: ${q(env)}\nTotal: ${q(total)}` : ""}\n${where}\n${st.time}\nLe aviso en cuanto esté ${st.mode === "delivery" ? "en camino" : "listo"}. ¡Gracias por su compra!`);
     const units = st.items.reduce((s, [, k]) => s + k, 0);
     $("#owner-title").textContent = `Nuevo pedido #${n} · ${q(total)}`;
-    $("#owner-body").textContent = `${units} ${units === 1 ? "artículo" : "artículos"}${opt ? " · " + opt : ""}${st.car ? " · " + st.car : ""} · cliente confirmado por WhatsApp`;
+    $("#owner-body").textContent = `${units} ${units === 1 ? "artículo" : "artículos"}${st.opt ? " · " + st.opt : ""}${st.car ? " · " + st.car : ""}\n${where} · ${st.time}`;
     $("#owner").classList.remove("show"); void $("#owner").offsetWidth; $("#owner").classList.add("show");
     await wait(500);
     bubble("bot sys", "Así atendería a sus clientes, de día y de noche.");
