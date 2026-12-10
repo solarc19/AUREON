@@ -180,6 +180,13 @@ input[type=range]:focus-visible{outline:3px solid var(--gold);outline-offset:6px
 .periods div{background:rgba(255,255,255,.06);border-radius:12px;padding:14px 16px;display:grid;gap:4px}
 .periods span{font-size:14px;color:var(--on-navy)}
 .periods strong{font:800 26px/1 var(--display);color:#fff;font-variant-numeric:tabular-nums}
+.steps{display:grid;gap:10px}
+.step{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid #2A4370;padding:8px 0}
+.step span{color:var(--on-navy);font-size:16px}
+.step strong{font:800 26px/1 var(--display);color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.step.s2 strong{font-size:36px}
+.step.s3{border-bottom:0}
+.step.s3 strong{font-size:clamp(44px,6vw,60px);color:#F0C25C}
 .compare{border-top:1px solid #2A4370;padding-top:20px;display:grid;gap:6px;color:var(--on-navy);font-size:15px}
 .compare strong{color:#F0C25C}
 
@@ -359,14 +366,11 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
         </div>
       </form>
       <div class="result" aria-live="polite">
-        <div>
+        <div class="steps">
           <small>Eso equivale a</small>
-          <div class="big" id="r-month">Q3,248</div>
-          <small>al mes</small>
-        </div>
-        <div class="periods">
-          <div><span>A la semana</span><strong id="r-week">Q750</strong></div>
-          <div><span>Al año</span><strong id="r-year">Q39,000</strong></div>
+          <div class="step s1"><span>A la semana</span><strong id="r-week">Q750</strong></div>
+          <div class="step s2"><span>Al mes</span><strong id="r-month">Q3,250</strong></div>
+          <div class="step s3"><span>Al año</span><strong id="r-year">Q39,000</strong></div>
         </div>
         <div class="compare">
           <span id="r-break" style="font-size:17px;line-height:1.5">De los 22 clientes que pierde al mes, con recuperar solo 10, <strong>la mensualidad del asistente se paga sola.</strong></span>
