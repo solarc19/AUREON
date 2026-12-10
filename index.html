@@ -369,8 +369,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
           <div><span>Al año</span><strong id="r-year">Q39,000</strong></div>
         </div>
         <div class="compare">
-          <span>El asistente cuesta <strong>Q800 al mes</strong>.</span>
-          <span id="r-break">Se paga solo si recupera 6 de los 22 clientes que pierde al mes.</span>
+          <span id="r-break" style="font-size:17px;line-height:1.5">De los 22 clientes que pierde al mes, con recuperar solo 6 gracias al asistente, <strong>la mensualidad de Q800 se paga sola.</strong></span>
         </div>
       </div>
     </div>
@@ -595,9 +594,12 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
     $("#r-month").textContent = q(week * WEEKS_PER_MONTH);
     $("#r-year").textContent = q(week * 52);
     const lostMonth = Math.round(c * WEEKS_PER_MONTH), need = Math.ceil(PLAN / t);
-    $("#r-break").textContent = need > lostMonth
-      ? "Con estos números, no le conviene."
-      : `Se paga solo si recupera ${need} de los ${lostMonth} clientes que pierde al mes.`;
+    const rb = $("#r-break");
+    if (need > lostMonth) { rb.textContent = "Con estos números, hoy no le conviene."; }
+    else {
+      rb.textContent = `De los ${lostMonth} clientes que pierde al mes, con recuperar solo ${need === 1 ? "uno" : need} gracias al asistente, `;
+      const b = document.createElement("strong"); b.textContent = "la mensualidad de Q800 se paga sola."; rb.append(b);
+    }
   }
   $$("#calc input").forEach(r => r.addEventListener("input", calc)); calc();
 
