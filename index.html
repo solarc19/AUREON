@@ -176,6 +176,10 @@ input[type=range]:focus-visible{outline:3px solid var(--gold);outline-offset:6px
 .result{background:var(--navy);box-shadow:var(--shadow);color:#fff;border-radius:var(--radius);padding:32px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
 .big{font:800 clamp(44px,6vw,64px)/1 var(--display);color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
 .result small{color:var(--on-navy);font-size:15px}
+.periods{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.periods div{background:rgba(255,255,255,.06);border-radius:12px;padding:14px 16px;display:grid;gap:4px}
+.periods span{font-size:14px;color:var(--on-navy)}
+.periods strong{font:800 26px/1 var(--display);color:#fff;font-variant-numeric:tabular-nums}
 .compare{border-top:1px solid #2A4370;padding-top:20px;display:grid;gap:6px;color:var(--on-navy);font-size:15px}
 .compare strong{color:#F0C25C}
 
@@ -339,34 +343,34 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
   <div class="wrap">
     <div class="sec-head reveal">
       <p class="eyebrow">Calculadora</p>
-      <h2 id="h-calc">¿Cuánto dinero se le va cuando nadie contesta?</h2>
-      <p>Mueva las barras con los números de su negocio. Es una estimación con sus propios datos, no una promesa.</p>
+      <h2 id="h-calc">¿Cuántos clientes se le van por no contestar rápido?</h2>
+      <p>Piénselo con los números de su negocio. Es una estimación con sus propios datos, no una promesa.</p>
     </div>
     <div class="calc reveal">
       <form class="card" id="calc" onsubmit="return false">
         <div class="field">
-          <label for="msgs">Mensajes que no contestó a tiempo, al mes <output for="msgs" id="o-msgs">80</output></label>
-          <input type="range" id="msgs" min="5" max="600" step="5" value="80">
-        </div>
-        <div class="field">
-          <label for="ticket">Compra promedio de un cliente <output for="ticket" id="o-ticket">Q150</output></label>
-          <input type="range" id="ticket" min="25" max="2000" step="25" value="150">
+          <label for="clients">Clientes que se le van a la semana por no contestar a tiempo <output for="clients" id="o-clients">5</output></label>
+          <input type="range" id="clients" min="1" max="60" step="1" value="5" aria-describedby="clients-help">
+          <small id="clients-help" class="muted" style="font-size:14px;line-height:1.5">¿No está seguro? Revise en su WhatsApp los chats de la semana pasada que contestó tarde y cuente cuántos ya no le compraron.</small>
         </div>
         <div class="field" style="margin-bottom:0">
-          <label for="lost">De esos, cuántos compran en otro lado <output for="lost" id="o-lost">25 %</output></label>
-          <input type="range" id="lost" min="5" max="90" step="5" value="25" aria-describedby="lost-help">
-          <small id="lost-help" class="muted" style="font-size:14px;line-height:1.5">¿No lo sabe? Revise en su WhatsApp los chats del último mes que contestó tarde y cuente cuántos ya no compraron. Si no tiene el dato, déjelo en 25 %.</small>
+          <label for="ticket">Lo que gasta un cliente en promedio <output for="ticket" id="o-ticket">Q150</output></label>
+          <input type="range" id="ticket" min="25" max="2000" step="25" value="150">
         </div>
       </form>
       <div class="result" aria-live="polite">
         <div>
-          <small>Dinero que se le va al mes</small>
-          <div class="big" id="r-money">Q3,000</div>
-          <small id="r-sales">20 de sus 80 mensajes sin respuesta terminaron comprando en otro lado</small>
+          <small>Eso equivale a</small>
+          <div class="big" id="r-month">Q3,248</div>
+          <small>al mes</small>
+        </div>
+        <div class="periods">
+          <div><span>A la semana</span><strong id="r-week">Q750</strong></div>
+          <div><span>Al año</span><strong id="r-year">Q39,000</strong></div>
         </div>
         <div class="compare">
           <span>El plan Cotizador cuesta <strong>Q800 al mes</strong>.</span>
-          <span id="r-break">Se paga con recuperar 6 de esas ventas.</span>
+          <span id="r-break">Se paga solo con recuperar 6 clientes al mes.</span>
         </div>
       </div>
     </div>
@@ -579,17 +583,19 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
     : null;
   demoIO ? demoIO.observe($(".phone")) : play(giro);
 
-  // Calculator
+  // Calculator: clientes perdidos a la semana × gasto promedio
   const q = n => "Q" + Math.round(n).toLocaleString("en-US");
-  const PLAN = 800;
+  const PLAN = 800, WEEKS_PER_MONTH = 52 / 12;
   function calc() {
-    const m = +$("#msgs").value, t = +$("#ticket").value, l = +$("#lost").value / 100;
+    const c = +$("#clients").value, t = +$("#ticket").value;
     $$("#calc input").forEach(r => r.style.setProperty("--p", ((r.value - r.min) / (r.max - r.min) * 100) + "%"));
-    $("#o-msgs").textContent = m; $("#o-ticket").textContent = q(t); $("#o-lost").textContent = Math.round(l * 100) + " %";
-    const sales = m * l, money = sales * t, need = Math.ceil(PLAN / t);
-    $("#r-money").textContent = q(money);
-    $("#r-sales").textContent = `${Math.round(sales)} de sus ${m} mensajes sin respuesta terminaron comprando en otro lado`;
-    $("#r-break").textContent = need <= 1 ? "Se paga con recuperar una sola de esas ventas." : `Se paga con recuperar ${need} de esas ventas.`;
+    $("#o-clients").textContent = c; $("#o-ticket").textContent = q(t);
+    const week = c * t;
+    $("#r-week").textContent = q(week);
+    $("#r-month").textContent = q(week * WEEKS_PER_MONTH);
+    $("#r-year").textContent = q(week * 52);
+    const need = Math.ceil(PLAN / t);
+    $("#r-break").textContent = need <= 1 ? "Se paga solo con recuperar un cliente al mes." : `Se paga solo con recuperar ${need} clientes al mes.`;
   }
   $$("#calc input").forEach(r => r.addEventListener("input", calc)); calc();
 
