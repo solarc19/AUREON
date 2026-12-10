@@ -373,7 +373,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
           <div class="step s3"><span>Al año</span><strong id="r-year">Q39,000</strong></div>
         </div>
         <div class="compare">
-          <span id="r-break" style="font-size:17px;line-height:1.5">De los 22 clientes que pierde al mes, con recuperar solo 10, <strong>la mensualidad del asistente se paga sola.</strong></span>
+          <span id="r-break" style="font-size:17px;line-height:1.5">De los 22 clientes que pierde al mes, con recuperar solo 6 (6 × Q150 = Q900), <strong>la mensualidad de Q800 se paga sola.</strong></span>
         </div>
       </div>
     </div>
@@ -588,7 +588,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
 
   // Calculator: clientes perdidos a la semana × gasto promedio
   const q = n => "Q" + Math.round(n).toLocaleString("en-US");
-  const PLAN = 800, PLAN_PRO = 1500, WEEKS_PER_MONTH = 52 / 12;
+  const PLAN = 800, WEEKS_PER_MONTH = 52 / 12;
   function calc() {
     const c = +$("#clients").value, t = +$("#ticket").value;
     $$("#calc input").forEach(r => r.style.setProperty("--p", ((r.value - r.min) / (r.max - r.min) * 100) + "%"));
@@ -597,16 +597,12 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
     $("#r-week").textContent = q(week);
     $("#r-month").textContent = q(week * WEEKS_PER_MONTH);
     $("#r-year").textContent = q(week * 52);
-    // Se calcula contra el plan más caro (Cotizador Pro) para no anclar el precio bajo;
-    // si con ese no alcanza, se revisa contra el Cotizador.
-    const lostMonth = Math.round(c * WEEKS_PER_MONTH);
-    let need = Math.ceil(PLAN_PRO / t);
-    if (need > lostMonth) need = Math.ceil(PLAN / t);
+    const lostMonth = Math.round(c * WEEKS_PER_MONTH), need = Math.ceil(PLAN / t);
     const rb = $("#r-break");
     if (need > lostMonth) { rb.textContent = "Con estos números, hoy no le conviene."; }
     else {
-      rb.textContent = `De los ${lostMonth} clientes que pierde al mes, con recuperar solo ${need === 1 ? "uno" : need}, `;
-      const b = document.createElement("strong"); b.textContent = "la mensualidad del asistente se paga sola."; rb.append(b);
+      rb.textContent = `De los ${lostMonth} clientes que pierde al mes, con recuperar solo ${need} (${need} × ${q(t)} = ${q(need * t)}), `;
+      const b = document.createElement("strong"); b.textContent = "la mensualidad de Q800 se paga sola."; rb.append(b);
     }
   }
   $$("#calc input").forEach(r => r.addEventListener("input", calc)); calc();
