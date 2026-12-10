@@ -65,6 +65,12 @@ h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 16px}
 .bar button svg{width:20px;height:20px}
 .owner{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:none}
 .owner.show{display:block;animation:pop .35s both}
+.items{margin-top:10px;border-top:1px solid var(--line);font-size:14.5px}
+.items div{display:grid;grid-template-columns:2.2em 1fr auto;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.items span:first-child{font-weight:700}
+.items span:last-child{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.items .sum span:nth-child(2){color:var(--muted)}
+.items .tot{font-weight:700;border-bottom:0}
 .owner .tag{display:inline-block;background:var(--soft);color:var(--gold-ink);font:700 12px/1 var(--font);padding:5px 8px;border-radius:6px;margin-top:8px}
 .lock{max-width:560px;margin:12vh auto;text-align:center;display:grid;gap:16px;justify-items:center;padding:0 20px}
 [hidden]{display:none!important}
@@ -111,7 +117,8 @@ h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 16px}
       <div class="owner" id="owner" aria-live="polite">
         <p class="eyebrow" style="font-size:11.5px">Así le llega a usted</p>
         <p style="margin-top:8px;font-weight:700" id="owner-title"></p>
-        <p class="muted" style="font-size:15px;white-space:pre-line" id="owner-body"></p>
+        <div id="owner-items" class="items"></div>
+        <p class="muted" style="font-size:15px;white-space:pre-line;margin-top:10px" id="owner-body"></p>
         <span class="tag">Por preparar</span>
       </div>
     </aside>
@@ -348,6 +355,13 @@ h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 16px}
     await bot(`Listo, pedido #${n} confirmado:\n${st.opt ? st.opt + ": " + q(st.total) : "Productos: " + q(st.total)}${env ? `\nEnvío: ${q(env)}\nTotal: ${q(total)}` : ""}\n${where}\n${st.time}\nLe aviso en cuanto esté ${st.mode === "delivery" ? "en camino" : "listo"}. ¡Gracias por su compra!`);
     const units = st.items.reduce((s, [, k]) => s + k, 0);
     $("#owner-title").textContent = `Nuevo pedido #${n} · ${q(total)}`;
+    const pi = st.opt && st.opt === GIROS[giro].opts[1] ? 4 : 3, box = $("#owner-items");
+    const row = (a, b, c, cls) => { const d = document.createElement("div"); if (cls) d.className = cls;
+      for (const v of [a, b, c]) { const sp = document.createElement("span"); sp.textContent = v; d.append(sp); } box.append(d); };
+    box.replaceChildren();
+    for (const [it, k] of st.items) row(k + "×", k === 1 ? it[0] : it[1], q(it[pi] * k));
+    if (env) row("", "Envío", q(env), "sum");
+    row("", "Total", q(total), "tot");
     $("#owner-body").textContent = `${units} ${units === 1 ? "artículo" : "artículos"}${st.opt ? " · " + st.opt : ""}${st.car ? " · " + st.car : ""}\n${where} · ${st.time}`;
     $("#owner").classList.remove("show"); void $("#owner").offsetWidth; $("#owner").classList.add("show");
     await wait(500);
