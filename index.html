@@ -345,8 +345,8 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
     <div class="calc reveal">
       <form class="card" id="calc" onsubmit="return false">
         <div class="field">
-          <label for="msgs">Mensajes sin respuesta a la semana <output for="msgs" id="o-msgs">20</output></label>
-          <input type="range" id="msgs" min="2" max="150" step="1" value="20">
+          <label for="msgs">Mensajes que no contestó a tiempo, al mes <output for="msgs" id="o-msgs">80</output></label>
+          <input type="range" id="msgs" min="5" max="600" step="5" value="80">
         </div>
         <div class="field">
           <label for="ticket">Compra promedio de un cliente <output for="ticket" id="o-ticket">Q150</output></label>
@@ -361,8 +361,8 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
       <div class="result" aria-live="polite">
         <div>
           <small>Dinero que se le va al mes</small>
-          <div class="big" id="r-money">Q3,248</div>
-          <small id="r-sales">unas 34 ventas</small>
+          <div class="big" id="r-money">Q3,000</div>
+          <small id="r-sales">20 de sus 80 mensajes sin respuesta terminaron comprando en otro lado</small>
         </div>
         <div class="compare">
           <span>El plan Cotizador cuesta <strong>Q800 al mes</strong>.</span>
@@ -581,14 +581,14 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
 
   // Calculator
   const q = n => "Q" + Math.round(n).toLocaleString("en-US");
-  const PLAN = 800, WEEKS = 4.33;
+  const PLAN = 800;
   function calc() {
     const m = +$("#msgs").value, t = +$("#ticket").value, l = +$("#lost").value / 100;
     $$("#calc input").forEach(r => r.style.setProperty("--p", ((r.value - r.min) / (r.max - r.min) * 100) + "%"));
     $("#o-msgs").textContent = m; $("#o-ticket").textContent = q(t); $("#o-lost").textContent = Math.round(l * 100) + " %";
-    const sales = m * WEEKS * l, money = sales * t, need = Math.ceil(PLAN / t);
+    const sales = m * l, money = sales * t, need = Math.ceil(PLAN / t);
     $("#r-money").textContent = q(money);
-    $("#r-sales").textContent = `unas ${Math.round(sales)} ventas de ${Math.round(m * WEEKS)} mensajes sin respuesta al mes`;
+    $("#r-sales").textContent = `${Math.round(sales)} de sus ${m} mensajes sin respuesta terminaron comprando en otro lado`;
     $("#r-break").textContent = need <= 1 ? "Se paga con recuperar una sola de esas ventas." : `Se paga con recuperar ${need} de esas ventas.`;
   }
   $$("#calc input").forEach(r => r.addEventListener("input", calc)); calc();
