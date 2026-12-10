@@ -315,9 +315,14 @@ h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 16px}
   async function order(opt, total) {
     bubble("me", opt ? `La ${opt.toLowerCase()}, por favor` : "Sí, apártelo"); busy = true; setChips([]);
     st.opt = opt; st.total = total;
-    await bot("Con gusto. ¿Lo recoge en la tienda o se lo enviamos?");
+    await bot(`Con gusto. Este es el detalle${opt ? " (" + opt.toLowerCase() + ")" : ""}:\n${cuadre().join("\n")}\n──────────\nTotal: ${q(total)}`);
+    await bot("¿Lo recoge en la tienda o se lo enviamos?", 400);
     setChips([["Recojo en tienda", pickup, true], ["Envío a domicilio", delivery]]);
     done();
+  }
+  function cuadre() {
+    const pi = st.opt && st.opt === GIROS[giro].opts[1] ? 4 : 3;
+    return st.items.map(([it, k]) => `${k} ${k === 1 ? it[0] : it[1]} × ${q(it[pi])} = ${q(it[pi] * k)}`);
   }
   async function pickup() {
     bubble("me", "Recojo en tienda"); busy = true; setChips([]);
@@ -353,7 +358,7 @@ h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 16px}
     const n = orderNo++, env = st.mode === "delivery" ? GIROS[giro].envio : 0, total = st.total + env;
     const where = st.mode === "delivery" ? `Envío a ${st.address}` : "Recoge en tienda";
     const pi = st.opt && st.opt === GIROS[giro].opts[1] ? 4 : 3;
-    const lines = st.items.map(([it, k]) => `${k} ${k === 1 ? it[0] : it[1]} × ${q(it[pi])} = ${q(it[pi] * k)}`);
+    const lines = cuadre();
     if (env) lines.push(`Envío = ${q(env)}`);
     await bot(`Listo, pedido #${n} confirmado${st.opt ? " (" + st.opt.toLowerCase() + ")" : ""}:\n${lines.join("\n")}\n──────────\nTotal: ${q(total)}\n\n${where}\n${st.time}\nLe aviso en cuanto esté ${st.mode === "delivery" ? "en camino" : "listo"}. ¡Gracias por su compra!`);
     const units = st.items.reduce((s, [, k]) => s + k, 0);
