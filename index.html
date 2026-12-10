@@ -370,7 +370,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
         </div>
         <div class="compare">
           <span>El plan Cotizador cuesta <strong>Q800 al mes</strong>.</span>
-          <span id="r-break">Se paga solo con recuperar 6 clientes al mes.</span>
+          <span id="r-break">Lo que pierde es 4.1 veces lo que cuesta. Se paga solo con recuperar 6 clientes de los 22 que se le van al mes.</span>
         </div>
       </div>
     </div>
@@ -594,8 +594,14 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
     $("#r-week").textContent = q(week);
     $("#r-month").textContent = q(week * WEEKS_PER_MONTH);
     $("#r-year").textContent = q(week * 52);
-    const need = Math.ceil(PLAN / t);
-    $("#r-break").textContent = need <= 1 ? "Se paga solo con recuperar un cliente al mes." : `Se paga solo con recuperar ${need} clientes al mes.`;
+    const month = week * WEEKS_PER_MONTH, lostMonth = Math.round(c * WEEKS_PER_MONTH);
+    const need = Math.ceil(PLAN / t), ratio = month / PLAN;
+    const de = `${need === 1 ? "1 cliente" : need + " clientes"} de los ${lostMonth} que se le van al mes`;
+    $("#r-break").textContent = ratio < 1
+      ? `Con estos números, el asistente todavía no se paga solo: necesitaría recuperar ${de}.`
+      : ratio >= 1.5
+        ? `Lo que pierde es ${ratio.toFixed(1).replace(".0", "")} veces lo que cuesta. Se paga solo con recuperar ${de}.`
+        : `Se paga solo con recuperar ${de}.`;
   }
   $$("#calc input").forEach(r => r.addEventListener("input", calc)); calc();
 
