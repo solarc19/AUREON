@@ -102,7 +102,7 @@ h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 16px}
 <main id="app" hidden>
   <div class="wrap layout">
     <section>
-      <p class="eyebrow">Pruébelo usted mismo</p>
+      <p class="eyebrow" id="eyebrow">Pruébelo usted mismo</p>
       <h1 id="h1">Escríbale como lo haría su cliente</h1>
       <p class="lead" id="lead">Mande una lista, con faltas de ortografía si quiere. El asistente la entiende, le confirma y le cotiza, como lo haría en su negocio.</p>
       <div class="tabs" role="tablist" aria-label="Giro del negocio">
@@ -176,9 +176,9 @@ h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 16px}
     ok = true;
     // Enlace personalizado: #k=AU26-ORO&g=ferreteria&n=Ferreteria+Don+Beto (espacios con + o _)
     const hp = new URLSearchParams(location.hash.slice(1));
-    const nom = limpiaNombre(hp.get("n") || ""), g = (hp.get("g") || "").toLowerCase()
+    const nom = limpiaNombre(hp.get("n") || ""), per = limpiaNombre(hp.get("p") || ""), g = (hp.get("g") || "").toLowerCase()
       .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]/g, "");
-    PERS = nom ? { n: nom, g } : null;
+    PERS = nom ? { n: nom, g, p: per } : null;
     try { localStorage.setItem("aureon-demo", KEY); PERS ? localStorage.setItem("aureon-demo-biz", JSON.stringify(PERS)) : localStorage.removeItem("aureon-demo-biz"); } catch (e) {}
     history.replaceState(null, "", location.pathname);
   }
@@ -437,7 +437,7 @@ h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 16px}
     $("#owner-body").textContent = `${units} ${units === 1 ? "artículo" : "artículos"}${st.opt ? " · " + st.opt : ""}${st.car ? " · " + st.car : ""}\n${where} · ${st.time}\nFactura: ${st.invoice} · Pago: ${st.pay}`;
     $("#owner").classList.remove("show"); void $("#owner").offsetWidth; $("#owner").classList.add("show");
     await wait(500);
-    bubble("bot sys", PERS ? `Así atendería a los clientes de ${PERS.n}, de día y de noche.` : "Así atendería a sus clientes, de día y de noche.");
+    bubble("bot sys", PERS ? `${PERS.p ? PERS.p + ", así" : "Así"} atendería a los clientes de ${PERS.n}, de día y de noche.` : "Así atendería a sus clientes, de día y de noche.");
     st = {}; exampleChips(); done();
   }
   function done() { busy = false; }
@@ -446,10 +446,11 @@ h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 16px}
     giro = g; st = {}; const cat = GIROS[g];
     const nombre = PERS ? PERS.n : cat.biz;
     $("#biz").textContent = nombre; $("#ini").textContent = PERS ? PERS.n.replace(/^(ferreter[ií]a|librer[ií]a|repuestos|venta de repuestos|farmacia|abarroter[ií]a|tienda)\s+/i, "").charAt(0).toUpperCase() || cat.ini : cat.ini;
-    if (PERS) { $("#h1").textContent = `Así atendería a los clientes de ${PERS.n}`; $("#lead").textContent = "Escríbale como lo haría uno de sus clientes, con faltas de ortografía si quiere. El asistente le entiende, le confirma y le cotiza al momento, a cualquier hora."; document.title = PERS.n + " · Su asistente"; }
+    if (PERS) { $("#eyebrow").textContent = PERS.p ? `Prueba gratis · Preparada para ${PERS.p}` : "Prueba gratis · Preparada para usted";
+      $("#h1").textContent = PERS.p ? `${PERS.p}, así atendería a los clientes de ${PERS.n}` : `Así atendería a los clientes de ${PERS.n}`; $("#lead").textContent = "Esta prueba es gratis y la preparé con el nombre de su negocio. Escríbale como lo haría uno de sus clientes, con faltas de ortografía si quiere: el asistente le entiende, le confirma y le cotiza al momento, a cualquier hora."; document.title = PERS.n + " · Su asistente"; }
     $("#owner").classList.remove("show");
     chat.replaceChildren();
-    bubble("bot sys", "Demostración con catálogo de ejemplo");
+    bubble("bot sys", PERS ? `Prueba gratis para ${PERS.p || PERS.n} · productos de ejemplo` : "Demostración con catálogo de ejemplo");
     const tips = {
       libreria: ["<b>Toque “Mandar foto de una lista”</b> y vea cómo la lee.", "O escriba su propia lista, con faltas: <b>“kiero 2 tigeras y 5 lapises”</b>."],
       ferreteria: ["<b>Mande una lista de materiales</b>, como la del maestro de obra.", "Pruebe con cantidades y medidas: <b>“12 varillas de 3/8”</b>."],
