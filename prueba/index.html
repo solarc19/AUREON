@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap">
 <style>
 :root{--paper:#FAF8F4;--card:#fff;--ink:#0F1E33;--muted:#4A5568;--line:#E6E1D6;--gold:#E3A82B;--gold-ink:#8A5F0E;--soft:#FDF4E1;--navy:#0F2747;--navy-2:#1D4E89;
-  --chat-bg:#ECE5DA;--me:#D6F5C8;--bot:#fff;--font:"Inter",system-ui,sans-serif;--display:"Manrope","Inter",system-ui,sans-serif;color-scheme:light}
+  --chat-bg:#EFEAE2;--me:#D9FDD3;--bot:#fff;--wa:#008069;--wa-2:#00A884;--tick:#53BDEB;--font:"Inter",system-ui,sans-serif;--display:"Manrope","Inter",system-ui,sans-serif;color-scheme:light}
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--font);-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.025em;line-height:1.1;margin:0;text-wrap:balance}
@@ -28,7 +28,7 @@ a{color:inherit}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:12px;font-weight:600;text-decoration:none;border:0;cursor:pointer;font-size:16px;background:var(--navy);color:#fff}
 main{padding:clamp(24px,5vw,56px) 0 72px}
 .layout{display:grid;grid-template-columns:1fr minmax(0,380px);gap:clamp(28px,5vw,64px);align-items:start}
-@media (max-width:860px){.layout{grid-template-columns:1fr}.side{order:2}}
+@media (max-width:860px){.layout{grid-template-columns:1fr}.side{order:-1}}
 h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 16px}
 .lead{font-size:18px;color:var(--muted);max-width:52ch}
 .tabs{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin:26px 0 18px}
@@ -37,32 +37,45 @@ h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 16px}
 .tips{display:grid;gap:10px;margin-top:8px;font-size:15.5px;color:var(--muted)}
 .tips b{color:var(--ink)}
 .note{margin-top:24px;font-size:13.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
-.phone{width:100%;max-width:380px;margin-inline:auto;background:#0B1220;border-radius:44px;padding:12px;box-shadow:0 40px 80px -30px rgba(20,33,61,.45),inset 0 0 0 1.5px #2A3550}
-.screen{background:var(--chat-bg);border-radius:34px;overflow:hidden;height:min(640px,78vh);display:flex;flex-direction:column}
-.chat-head{background:var(--navy);color:#fff;padding:15px 18px 13px;display:flex;align-items:center;gap:12px}
-.avatar{width:36px;height:36px;border-radius:50%;background:var(--gold);color:var(--ink);display:grid;place-items:center;font:800 14px/1 var(--display)}
-.chat-head b{display:block;font-size:15px;font-weight:600}.chat-head small{font-size:12px;color:#C7D3E6}
-.chat{flex:1;padding:14px 12px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;font-size:14.5px;line-height:1.42}
+.phone{width:100%;max-width:390px;margin-inline:auto;background:#101418;border-radius:50px;padding:10px;box-shadow:0 40px 80px -30px rgba(20,33,61,.5),inset 0 0 0 1.5px #2C333B}
+.screen{position:relative;background:var(--chat-bg);border-radius:40px;overflow:hidden;height:clamp(580px,calc(100dvh - 170px),820px);display:flex;flex-direction:column}
+.status{background:var(--wa);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:12px 26px 2px;font:600 13px/1 var(--font)}
+.status svg{height:11px;width:auto;margin-left:5px;vertical-align:-1px}
+.chat-head{background:var(--wa);color:#fff;padding:8px 12px 10px 6px;display:flex;align-items:center;gap:8px}
+.chat-head .back{width:22px;height:22px;flex:0 0 auto;opacity:.95}
+.avatar{width:38px;height:38px;flex:0 0 auto;border-radius:50%;background:#DFE5E7;color:#54656F;display:grid;place-items:center;font:700 16px/1 var(--display)}
+.who{flex:1;min-width:0}
+.chat-head b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-head small{display:block;font-size:12.5px;color:#D7F0E9}
+.head-icons{display:flex;gap:16px;padding-right:6px}.head-icons svg{width:20px;height:20px}
+.chat{flex:1;padding:12px 14px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;font-size:14.5px;line-height:1.4;
+  background-color:var(--chat-bg);background-image:radial-gradient(rgba(84,101,111,.07) 1.2px,transparent 1.3px),radial-gradient(rgba(84,101,111,.05) 1px,transparent 1.1px);background-size:22px 22px,22px 22px;background-position:0 0,11px 11px}
 .chat::-webkit-scrollbar{display:none}
-.msg{flex-shrink:0;max-width:86%;padding:8px 11px 6px;border-radius:12px;box-shadow:0 1px .5px rgba(0,0,0,.13);white-space:pre-line;animation:pop .25s cubic-bezier(.2,.8,.2,1) both}
-.msg time{display:block;text-align:right;font-size:11px;opacity:.55;margin-top:2px}
-.me{align-self:flex-end;background:var(--me);border-top-right-radius:3px}
-.bot{align-self:flex-start;background:var(--bot);border-top-left-radius:3px}
-.sys{align-self:center;background:#FFF6DD;color:#6B4C0B;font-size:12.5px;border-radius:8px;padding:5px 10px;box-shadow:none;text-align:center}
-.photo{padding:4px}.photo svg{display:block;width:200px;height:auto;border-radius:9px}
-.typing{flex-shrink:0;align-self:flex-start;background:var(--bot);border-radius:12px;padding:12px 14px;display:flex;gap:4px}
-.typing i{width:6px;height:6px;border-radius:50%;background:#8A93A3;animation:blink 1s infinite}
+.msg{position:relative;flex-shrink:0;max-width:84%;padding:6px 9px 5px;border-radius:8px;box-shadow:0 1px .5px rgba(11,20,26,.13);white-space:pre-line;color:#111B21;animation:pop .25s cubic-bezier(.2,.8,.2,1) both}
+.msg time{display:block;text-align:right;font-size:11px;color:#667781;margin-top:1px}
+.me{align-self:flex-end;background:var(--me);border-top-right-radius:0}
+.me::after{content:"";position:absolute;top:0;right:-7px;border-top:8px solid var(--me);border-right:8px solid transparent}
+.me time::after{content:" ✓✓";color:var(--tick);letter-spacing:-3px;padding-right:3px}
+.bot{align-self:flex-start;background:var(--bot);border-top-left-radius:0}
+.bot::before{content:"";position:absolute;top:0;left:-7px;border-top:8px solid var(--bot);border-left:8px solid transparent}
+.sys{align-self:center;background:#FFF5C4;color:#54656F;font-size:12.5px;border-radius:7px;padding:5px 10px;box-shadow:0 1px .5px rgba(11,20,26,.1);text-align:center}
+.sys::before{display:none}
+.photo{padding:3px}.photo svg{display:block;width:200px;height:auto;border-radius:6px}
+.typing{position:relative;flex-shrink:0;align-self:flex-start;background:var(--bot);border-radius:8px;border-top-left-radius:0;padding:12px 14px;display:flex;gap:4px;box-shadow:0 1px .5px rgba(11,20,26,.13)}
+.typing i{width:6px;height:6px;border-radius:50%;background:#8696A0;animation:blink 1s infinite}
 .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
 @keyframes pop{from{opacity:0;transform:translateY(8px)}}
 @keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
-.chips{display:flex;gap:6px;padding:8px 10px 0;overflow-x:auto;scrollbar-width:none;background:var(--chat-bg)}
+.chips{display:flex;gap:6px;padding:8px 10px 0;overflow-x:auto;scrollbar-width:none;background:transparent}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;border:1px solid #CFC6B6;background:#fff;color:var(--ink);border-radius:99px;padding:8px 12px;font:500 13.5px/1 var(--font);cursor:pointer}
-.chip.alt{background:var(--navy);color:#fff;border-color:var(--navy)}
-.bar{display:flex;gap:8px;padding:8px 10px 12px;background:var(--chat-bg)}
-.bar input{flex:1;min-width:0;border:0;border-radius:99px;padding:12px 16px;font:400 16px var(--font);background:#fff;color:var(--ink)}
-.bar button{flex:0 0 46px;height:46px;border-radius:50%;border:0;background:#0F7C5B;color:#fff;cursor:pointer;display:grid;place-items:center}
+.chip{flex:0 0 auto;border:0;background:#fff;color:var(--wa);border-radius:99px;padding:9px 13px;font:500 13.5px/1 var(--font);cursor:pointer;box-shadow:0 1px .5px rgba(11,20,26,.15)}
+.chip.alt{background:var(--wa);color:#fff}
+.bar{display:flex;gap:6px;padding:8px 8px 14px;background:transparent}
+.bar input{flex:1;min-width:0;border:0;border-radius:24px;padding:12px 16px;font:400 16px var(--font);background:#fff;color:#111B21;box-shadow:0 1px .5px rgba(11,20,26,.13)}
+.bar button{flex:0 0 48px;height:48px;border-radius:50%;border:0;background:var(--wa-2);color:#fff;cursor:pointer;display:grid;place-items:center}
 .bar button svg{width:20px;height:20px}
+.chat-wrap{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--chat-bg)}
+@media (max-width:520px){.phone{padding:6px;border-radius:38px}.screen{border-radius:32px;height:calc(100dvh - 120px);min-height:540px}}
 .owner{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:none}
 .owner.show{display:block;animation:pop .35s both}
 .items{margin-top:10px;border-top:1px solid var(--line);font-size:14.5px}
@@ -90,8 +103,8 @@ h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 16px}
   <div class="wrap layout">
     <section>
       <p class="eyebrow">Pruébelo usted mismo</p>
-      <h1>Escríbale como lo haría su cliente</h1>
-      <p class="lead">Mande una lista, con faltas de ortografía si quiere. El asistente la entiende, le confirma y le cotiza, como lo haría en su negocio.</p>
+      <h1 id="h1">Escríbale como lo haría su cliente</h1>
+      <p class="lead" id="lead">Mande una lista, con faltas de ortografía si quiere. El asistente la entiende, le confirma y le cotiza, como lo haría en su negocio.</p>
       <div class="tabs" role="tablist" aria-label="Giro del negocio">
         <button role="tab" aria-selected="true" data-giro="libreria">Librería</button>
         <button role="tab" aria-selected="false" data-giro="ferreteria">Ferretería</button>
@@ -104,14 +117,22 @@ h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 16px}
     <aside class="side">
       <div class="phone">
         <div class="screen">
-          <div class="chat-head"><div class="avatar" id="ini" aria-hidden="true">L</div><div><b id="biz">Su librería</b><small>en línea</small></div></div>
+          <div class="status" aria-hidden="true"><span id="sb-time">9:41</span><span><svg viewBox="0 0 18 12"><path fill="currentColor" d="M1 9h2v3H1zM5 7h2v5H5zM9 4h2v8H9zM13 1h2v11h-2z"/></svg><svg viewBox="0 0 24 12"><rect x=".5" y=".5" width="20" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="2.5" y="2.5" width="14" height="7" rx="1.5" fill="currentColor"/><rect x="21.5" y="4" width="2" height="4" rx="1" fill="currentColor"/></svg></span></div>
+          <div class="chat-head">
+            <svg class="back" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg>
+            <div class="avatar" id="ini" aria-hidden="true">L</div>
+            <div class="who"><b id="biz">Su librería</b><small id="estado">en línea</small></div>
+            <div class="head-icons" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11z"/></svg><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg></div>
+          </div>
+          <div class="chat-wrap">
           <div class="chat" id="chat" aria-live="polite" aria-label="Conversación"></div>
           <div class="chips" id="chips"></div>
           <form class="bar" id="bar" autocomplete="off">
             <label for="txt" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Mensaje</label>
-            <input id="txt" placeholder="Escriba un mensaje" enterkeyhint="send">
+            <input id="txt" placeholder="Mensaje" enterkeyhint="send">
             <button type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.4 20.4 21 12 3.4 3.6l.1 6.5L15 12 3.5 13.9z"/></svg></button>
           </form>
+          </div>
         </div>
       </div>
       <div class="owner" id="owner" aria-live="polite">
@@ -148,12 +169,26 @@ h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 16px}
   "use strict";
   // ── Acceso: la llave viaja en el QR (después de #, no llega a ningún servidor) ──
   const KEY = "AU26-ORO";
-  let ok = false;
+  let ok = false, PERS = null;
   try { ok = localStorage.getItem("aureon-demo") === KEY; } catch (e) {}
+  try { PERS = JSON.parse(localStorage.getItem("aureon-demo-biz") || "null"); } catch (e) {}
   if (location.hash.includes("k=" + KEY)) {
     ok = true;
-    try { localStorage.setItem("aureon-demo", KEY); } catch (e) {}
+    // Enlace personalizado: #k=AU26-ORO&g=ferreteria&n=Ferreteria+Don+Beto (espacios con + o _)
+    const hp = new URLSearchParams(location.hash.slice(1));
+    const nom = limpiaNombre(hp.get("n") || ""), g = (hp.get("g") || "").toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]/g, "");
+    PERS = nom ? { n: nom, g } : null;
+    try { localStorage.setItem("aureon-demo", KEY); PERS ? localStorage.setItem("aureon-demo-biz", JSON.stringify(PERS)) : localStorage.removeItem("aureon-demo-biz"); } catch (e) {}
     history.replaceState(null, "", location.pathname);
+  }
+  function limpiaNombre(t) {
+    t = t.replace(/[_+]+/g, " ").replace(/[<>#&"]/g, "").replace(/\s+/g, " ").trim().slice(0, 40);
+    if (!t) return "";
+    const ACENTOS = { ferreteria: "ferretería", libreria: "librería", abarroteria: "abarrotería", papeleria: "papelería", cristaleria: "cristalería", veterinaria: "veterinaria" };
+    t = t.replace(/\p{L}+/gu, w => { const r = ACENTOS[w.toLowerCase()]; return r ? (w[0] === w[0].toUpperCase() ? r[0].toUpperCase() + r.slice(1) : r) : w; });
+    if (t === t.toLowerCase()) t = t.replace(/(^|\s)\p{Ll}/gu, c => c.toUpperCase());
+    return t;
   }
   document.getElementById(ok ? "app" : "locked").hidden = false;
 
@@ -245,8 +280,8 @@ h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 16px}
   const toBottom = () => requestAnimationFrame(() => { chat.scrollTop = chat.scrollHeight; });
   async function bot(text, delay = 700) {
     const ty = document.createElement("div"); ty.className = "typing"; ty.setAttribute("aria-hidden", "true");
-    ty.innerHTML = "<i></i><i></i><i></i>"; chat.append(ty); toBottom();
-    await wait(delay + Math.min(900, text.length * 6)); ty.remove(); bubble("bot", text);
+    ty.innerHTML = "<i></i><i></i><i></i>"; chat.append(ty); toBottom(); $("#estado").textContent = "escribiendo…";
+    await wait(delay + Math.min(900, text.length * 6)); ty.remove(); $("#estado").textContent = "en línea"; bubble("bot", text);
   }
   function setChips(list) {
     chips.replaceChildren();
@@ -402,14 +437,16 @@ h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 16px}
     $("#owner-body").textContent = `${units} ${units === 1 ? "artículo" : "artículos"}${st.opt ? " · " + st.opt : ""}${st.car ? " · " + st.car : ""}\n${where} · ${st.time}\nFactura: ${st.invoice} · Pago: ${st.pay}`;
     $("#owner").classList.remove("show"); void $("#owner").offsetWidth; $("#owner").classList.add("show");
     await wait(500);
-    bubble("bot sys", "Así atendería a sus clientes, de día y de noche.");
+    bubble("bot sys", PERS ? `Así atendería a los clientes de ${PERS.n}, de día y de noche.` : "Así atendería a sus clientes, de día y de noche.");
     st = {}; exampleChips(); done();
   }
   function done() { busy = false; }
 
   function start(g) {
     giro = g; st = {}; const cat = GIROS[g];
-    $("#biz").textContent = cat.biz; $("#ini").textContent = cat.ini;
+    const nombre = PERS ? PERS.n : cat.biz;
+    $("#biz").textContent = nombre; $("#ini").textContent = PERS ? PERS.n.replace(/^(ferreter[ií]a|librer[ií]a|repuestos|venta de repuestos|farmacia|abarroter[ií]a|tienda)\s+/i, "").charAt(0).toUpperCase() || cat.ini : cat.ini;
+    if (PERS) { $("#h1").textContent = `Así atendería a los clientes de ${PERS.n}`; $("#lead").textContent = "Escríbale como lo haría uno de sus clientes, con faltas de ortografía si quiere. El asistente le entiende, le confirma y le cotiza al momento, a cualquier hora."; document.title = PERS.n + " · Su asistente"; }
     $("#owner").classList.remove("show");
     chat.replaceChildren();
     bubble("bot sys", "Demostración con catálogo de ejemplo");
@@ -419,7 +456,10 @@ h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 16px}
       repuestos: ["<b>Escriba como escribe la gente</b>: “bns tiene pastiyas pal corola 2014”.", "Si no dice el carro, <b>el asistente se lo pregunta</b>."]
     }[g];
     $("#tips").replaceChildren(...tips.map(t => { const p = document.createElement("p"); p.innerHTML = t; return p; }));
-    bot("¡Buenas! Soy el asistente de " + cat.biz.replace("Su ", "su ") + ". Mándeme su lista y se la cotizo.", 300);
+    const pide = { libreria: "Mándeme la lista de útiles como la tenga, en foto o escrita, y se la cotizo al momento.",
+                   ferreteria: "Mándeme su lista de materiales como la tenga, y se la cotizo al momento.",
+                   repuestos: "Dígame qué repuesto busca y para qué carro, y se lo cotizo al momento." }[g];
+    bot(PERS ? `¡Buenas! 👋 Le saluda el asistente de ${PERS.n}. ${pide}` : "¡Buenas! Soy el asistente de " + cat.biz.replace("Su ", "su ") + ". " + pide, 300);
     exampleChips();
   }
   document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {
@@ -429,7 +469,14 @@ h1{font-size:clamp(32px,4.4vw,50px);margin:14px 0 16px}
   $("#bar").addEventListener("submit", e => {
     e.preventDefault(); const t = $("#txt").value.trim(); if (!t || busy) return; $("#txt").value = ""; user(t);
   });
-  if (ok) start("libreria");
+  const reloj = () => { const d = new Date(); $("#sb-time").textContent = d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0"); };
+  reloj(); setInterval(reloj, 30000);
+  if (ok) {
+    const g0 = PERS && GIROS[PERS.g] ? PERS.g : "libreria";
+    if (PERS && GIROS[PERS.g]) $(".tabs").hidden = true;
+    document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x.dataset.giro === g0));
+    start(g0);
+  }
 }
 </script>
 </body>
